@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIST Attendance System — Interactive Web Demo</title>
+  <link rel="icon" type="image/png" href="assets/MIST_Logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-chip">
+        <img src="assets/MIST_Logo.png" alt="MIST Logo" />
+        <span>MIST Attendance System <small>Interactive Preview</small></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="resetDemoBtn" class="btn-ghost" title="Restore initial sample dataset">Reset Demo Data</button>
+        <a class="btn-ghost" href="https://github.com/SiddiquiMN/Javaproject" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 1. Welcome Screen -->
+    <section id="screen-welcome" class="frame frame-welcome active">
+      <div class="frame-bg bg-welcome"></div>
+      <div class="frame-content center-col">
+        <img class="mist-logo" src="assets/MIST_Logo.png" alt="Military Institute of Science and Technology" />
+        <div class="welcome-banner">MIST ATTENDANCE SYSTEM</div>
+        <p class="welcome-sub">Department Attendance &amp; Collegiate Status Management</p>
+        <button id="btnEnter" class="btn-olive">
+          <span>Click Here</span>
+          <span class="arrow-circle">&#10140;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Login Screen -->
+    <section id="screen-login" class="frame frame-main">
+      <div class="frame-bg bg-main"></div>
+      <div class="frame-content center-col">
+        <img class="mist-logo small" src="assets/MIST_Logo.png" alt="MIST Logo" />
+        <form id="loginForm" class="login-grid">
+          <div class="login-row">
+            <div class="blue-pill">
+              <span class="pill-icon">&#128100;</span>
+              <span>USER ID</span>
+            </div>
+            <input id="loginUserId" type="text" placeholder="e.g. mist2201" required autocomplete="username" />
+          </div>
+          <div class="login-row">
+            <div class="blue-pill">
+              <span class="pill-icon">&#128274;</span>
+              <span>PASSWORD</span>
+            </div>
+            <input id="loginPassword" type="password" placeholder="••••••" required autocomplete="current-password" />
+          </div>
+          <div id="loginError" class="error-banner hidden">Invalid User ID or Password</div>
+          <button type="submit" class="btn-green">
+            <span>Sign In</span>
+            <span class="arrow-circle">&#10140;</span>
+          </button>
+        </form>
+
+        <div class="demo-creds">
+          <div class="demo-creds-title">Quick Demo Teacher Accounts (click to fill &amp; sign in):</div>
+          <div class="demo-chips">
+            <button type="button" class="demo-chip" data-uid="mist2201" data-pw="ra1234">Rania Mahmud (<code>mist2201</code> / <code>ra1234</code>)</button>
+            <button type="button" class="demo-chip" data-uid="mist2202" data-pw="mu1234">Muhaimin Munir (<code>mist2202</code> / <code>mu1234</code>)</button>
+            <button type="button" class="demo-chip" data-uid="mist2203" data-pw="su1234">Sumaiya Mustafina (<code>mist2203</code> / <code>su1234</code>)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Course & Date Selection -->
+    <section id="screen-choose" class="frame frame-main">
+      <div class="frame-bg bg-main"></div>
+      <div class="frame-content">
+        <div class="frame-header">
+          <div></div>
+          <img class="mist-logo small" src="assets/MIST_Logo.png" alt="MIST Logo" />
+          <button class="btn-red js-logout">&#8617; Sign Out</button>
+        </div>
+
+        <div class="choose-panel">
+          <div id="teacherBanner" class="teacher-banner">Rania Mahmud</div>
+
+          <div class="form-pair">
+            <div class="blue-label">DEPT</div>
+            <select id="deptSelect">
+              <option value="CSE">CSE</option>
+              <option value="EECE">EECE</option>
+              <option value="NSE">NSE</option>
+              <option value="BME">BME</option>
+              <option value="PME">PME</option>
+              <option value="EWCE">EWCE</option>
+              <option value="ARCHI">ARCHI</option>
+            </select>
+          </div>
+
+          <div class="form-pair">
+            <div class="blue-label">COURSE</div>
+            <select id="courseSelect"></select>
+          </div>
+
+          <div class="form-pair">
+            <div class="blue-label">DATE</div>
+            <input id="dateInput" type="date" />
+          </div>
+
+          <div class="choose-actions">
+            <button id="btnGoAttendance" class="btn-red wide">&#8617; Attendance</button>
+            <button id="btnGoStudentReport" class="btn-red wide">&#8617; Student Review</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Attendance Sheet -->
+    <section id="screen-attendance" class="frame frame-main">
+      <div class="frame-bg bg-main"></div>
+      <div class="frame-content">
+        <div class="frame-header">
+          <button id="btnAttBack" class="btn-red">Previous &larr;</button>
+          <img class="mist-logo small" src="assets/MIST_Logo.png" alt="MIST Logo" />
+          <button class="btn-red js-logout">&#8617; Sign Out</button>
+        </div>
+
+        <div class="course-bar">
+          <div class="blue-label">Course Code:</div>
+          <div id="attCourseCode" class="blue-value">CSE-220 (JAVA)</div>
+          <div id="attDateBadge" class="date-chip">Jan 16,2022</div>
+        </div>
+
+        <div class="table-toolbar">
+          <span id="attLiveCount" class="live-pill">0 Present / 0 Absent</span>
+          <div class="toolbar-btns">
+            <button id="btnMarkAllPresent" class="btn-mini">Mark All Present</button>
+            <button id="btnClearAll" class="btn-mini">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th class="center">Present</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="att-footer">
+          <label class="btn-olive small file-label">
+            <span>Attach File &#128206;</span>
+            <input id="chatFileInput" type="file" accept=".txt" hidden />
+          </label>
+          <input id="chatFileName" type="text" readonly placeholder="Import Zoom/Meet chat .txt..." />
+          <button id="btnSampleChat" class="btn-mini" title="Test with sample meeting chat rolls">Sample Chat</button>
+          <button id="btnSaveAttendance" class="btn-olive small">Save &#128190;</button>
+        </div>
+        <div id="chatFeedback" class="toast hidden"></div>
+      </div>
+    </section>
+
+    <!-- 5. Daily Summary -->
+    <section id="screen-summary" class="frame frame-main">
+      <div class="frame-bg bg-main"></div>
+      <div class="frame-content">
+        <div class="frame-header">
+          <button id="btnSummaryBack" class="btn-red">Previous &larr;</button>
+          <img class="mist-logo small" src="assets/MIST_Logo.png" alt="MIST Logo" />
+          <button class="btn-red js-logout">&#8617; Sign Out</button>
+        </div>
+
+        <div class="summary-stats">
+          <div class="stat-row">
+            <div class="blue-label">Attendance Date</div>
+            <div id="sumDateVal" class="blue-value">Jan 16,2022</div>
+          </div>
+          <div class="stat-row">
+            <div class="blue-label">Present Student :</div>
+            <div id="sumPresentVal" class="blue-value">0</div>
+          </div>
+          <div class="stat-row">
+            <div class="blue-label">Absent Student :</div>
+            <div id="sumAbsentVal" class="blue-value">0</div>
+          </div>
+        </div>
+
+        <div class="summary-heading">Previous Attendance Summary</div>
+
+        <div class="table-wrap short">
+          <table id="summaryTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Present</th>
+                <th>Absent</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Individual Student Report -->
+    <section id="screen-student-report" class="frame frame-main">
+      <div class="frame-bg bg-main"></div>
+      <div class="frame-content">
+        <div class="frame-header">
+          <div></div>
+          <img class="mist-logo small" src="assets/MIST_Logo.png" alt="MIST Logo" />
+          <button id="btnReportBack" class="btn-red">Previous &larr;</button>
+        </div>
+
+        <div class="search-bar">
+          <div class="blue-label">Enter Roll:</div>
+          <input id="rollSearchInput" type="text" placeholder="e.g. 202014001" list="rollSuggestions" />
+          <datalist id="rollSuggestions"></datalist>
+          <button id="btnPreviewReport" class="btn-teal">Report Preview &#128269;</button>
+          <button id="btnGoOverall" class="btn-purple">Overall &#128278;</button>
+        </div>
+
+        <div id="reportError" class="error-banner hidden"></div>
+
+        <div id="studentReportCard" class="teal-card hidden">
+          <h2>Report of <span id="srName"></span></h2>
+          <div class="sr-grid">
+            <div><strong>Total Classes:</strong> <span id="srTotal"></span></div>
+            <div><strong>Course:</strong> <span id="srCourse"></span></div>
+            <div><strong>Present:</strong> <span id="srPresent"></span></div>
+            <div><strong>Absent:</strong> <span id="srAbsent"></span></div>
+            <div class="full-span"><strong>Attendance Status:</strong> <span id="srStatus" class="status-badge"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Overall Report & PDF Export -->
+    <section id="screen-overall" class="frame frame-main">
+      <div class="frame-bg bg-main"></div>
+      <div class="frame-content">
+        <div class="frame-header no-print">
+          <div></div>
+          <img class="mist-logo small" src="assets/MIST_Logo.png" alt="MIST Logo" />
+          <button id="btnOverallBack" class="btn-red">Previous &larr;</button>
+        </div>
+
+        <div class="overall-controls">
+          <div class="blue-label">CRITERIA</div>
+          <select id="criteriaSelect">
+            <option value="Collegiate">Collegiate (&gt; 75%)</option>
+            <option value="Non Collegiate">Non Collegiate (60% – 75%)</option>
+            <option value="Dis Collegiate">Dis Collegiate (&lt; 60%)</option>
+            <option value="All">All Students</option>
+          </select>
+          <span id="overallCountPill" class="live-pill">0 students</span>
+        </div>
+
+        <div class="table-wrap">
+          <table id="overallTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Roll</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="center-row no-print">
+          <button id="btnDownloadPdf" class="btn-print">Download / Print PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Attendance_System-main/build/
+Attendance_System-main/data/
+*.trace.db
+*.lock.db

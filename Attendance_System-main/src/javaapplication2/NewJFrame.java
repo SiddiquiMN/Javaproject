@@ -68,8 +68,9 @@ public class NewJFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void enter_buttonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_enter_buttonMouseClicked
-        LogIn log=new LogIn();
-        ob1.setVisible(false);
+        LogIn log = new LogIn();
+        this.setVisible(false);
+        this.dispose();
         log.setVisible(true);
     }//GEN-LAST:event_enter_buttonMouseClicked
 
@@ -118,6 +119,9 @@ public class NewJFrame extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 
     private void setIcon() {
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("mist_logo.png")));
+        java.net.URL iconUrl = getClass().getResource("/javaapplication2/MIST_Logo.png");
+        if (iconUrl != null) {
+            setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
+        }
     }
 }

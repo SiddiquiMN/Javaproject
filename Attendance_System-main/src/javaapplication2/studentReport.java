@@ -1,50 +1,31 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package javaapplication2;
 
 import java.awt.Toolkit;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JOptionPane;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFRow;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-
 
 public class studentReport extends javax.swing.JFrame {
 
-    String cours;
-    int local;
-    int present=0,absent=0,total=0,percentage=0;
+    String cours = "JAVA";
+    int local = 1;
+
     public studentReport() {
         initComponents();
         subPanel.setVisible(false);
         setIcon();
     }
-    
-    public studentReport(String cou,int row)
-    {
-        setIcon();
-         initComponents();
-          subPanel.setVisible(false);
-          cours=cou;
-          local=row;   
-    }
-    
-    
-    
-    
-    
 
-     
+    public studentReport(String cou, int row) {
+        setIcon();
+        initComponents();
+        subPanel.setVisible(false);
+        this.cours = (cou != null && !cou.isEmpty()) ? cou : "JAVA";
+        this.local = row;
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -71,6 +52,8 @@ public class studentReport extends javax.swing.JFrame {
         jLabel4 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Attendance System - Student Report");
+        setResizable(false);
 
         mainPanel.setLayout(null);
 
@@ -100,6 +83,7 @@ public class studentReport extends javax.swing.JFrame {
         goBack.setBounds(680, 10, 150, 48);
 
         reportButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/javaapplication2/button report preview.png"))); // NOI18N
+        reportButton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         reportButton.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 reportButtonMouseClicked(evt);
@@ -132,7 +116,7 @@ public class studentReport extends javax.swing.JFrame {
         nameLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         nameLabel.setForeground(new java.awt.Color(255, 255, 255));
         subPanel.add(nameLabel);
-        nameLabel.setBounds(300, 10, 370, 50);
+        nameLabel.setBounds(310, 10, 420, 50);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
@@ -176,7 +160,7 @@ public class studentReport extends javax.swing.JFrame {
         stateLabel.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
         stateLabel.setForeground(new java.awt.Color(255, 255, 255));
         subPanel.add(stateLabel);
-        stateLabel.setBounds(330, 190, 200, 40);
+        stateLabel.setBounds(330, 190, 380, 40);
 
         mainPanel.add(subPanel);
         subPanel.setBounds(10, 320, 900, 310);
@@ -191,7 +175,7 @@ public class studentReport extends javax.swing.JFrame {
 
         jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/javaapplication2/BG2.jpg"))); // NOI18N
         mainPanel.add(jLabel4);
-        jLabel4.setBounds(10, -40, 900, 690);
+        jLabel4.setBounds(0, -40, 910, 690);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -212,221 +196,39 @@ public class studentReport extends javax.swing.JFrame {
 
     private void jLabel6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel6MouseClicked
         this.setVisible(false);
-        overallReport or=new overallReport(cours,local);
+        this.dispose();
+        overallReport or = new overallReport(cours, local);
         or.setVisible(true);
     }//GEN-LAST:event_jLabel6MouseClicked
 
+    private void loadReport() {
+        String roll = rollField.getText();
+        try {
+            DatabaseManager.StudentReportData report = DatabaseManager.getStudentReport(cours, roll);
+            nameLabel.setText(report.name);
+            totalClassLabel.setText(Integer.toString(report.totalClasses));
+            presentClasses.setText(Integer.toString(report.presentClasses));
+            absentClass.setText(Integer.toString(report.absentClasses));
+            stateLabel.setText(String.format("%s (%.1f%%)", report.status, report.percentage));
+            subPanel.setVisible(true);
+        } catch (rollNotFoundException ex) {
+            subPanel.setVisible(false);
+            JOptionPane.showMessageDialog(this, ex.toString(), "Not Found", JOptionPane.WARNING_MESSAGE);
+        } catch (SQLException ex) {
+            Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void reportButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_reportButtonMouseClicked
-        System.out.println(cours);
-        String roll=rollField.getText();
-        
-        //Extrtacting year of roll
-        String first ="";
-        for(int i=0;i<4;i++)
-        {
-            // char ch=roll[i];
-
-            first=first+roll.charAt(i);
-        }
-        //System.out.println(first);
-        
-        int r = 0;
-        if(cours.equals("JAVA"))
-        {
-
-            try{
-                if(!(first.equals("2020")))
-                {
-                    throw new rollNotFoundException("Student of roll "+roll+" haven't take this course");
-                }
-
-                else{
-                    Workbook workbook;
-                    try {
-                        workbook = new XSSFWorkbook(new FileInputStream("java_Attendance.xlsx"));
-                        Sheet sheet=workbook.getSheetAt(0);
-                        int rowCount= sheet.getPhysicalNumberOfRows();
-                        for(int i=1;i<rowCount;i++)
-                        {
-                            XSSFRow row=(XSSFRow) sheet.getRow(i);
-                            String studentRoll=row.getCell(0).toString();
-
-                            if(roll.equals(studentRoll))
-                            {
-                                r=i;
-                                break;
-                            }
-                        }  ///break of for loop
-
-                        //Cell name=sh.getRow(r).getCell(0);
-                        //  String nm=name.getRichStringCellValue().toString();
-
-                        XSSFRow row=(XSSFRow) sheet.getRow(r);
-                        //Taking student name
-                        String studentName=row.getCell(1).toString();
-                        int columCount=sheet.getRow(r).getLastCellNum();
-
-                        //loop for counting
-
-                        for(int k=2;k<columCount;k++)
-                        {
-                            String att=row.getCell(k).toString();
-                            if(att.equals("Pr"))
-                            {
-                                present++;
-                            }
-                            else
-                            {
-                                absent++;
-                            }
-
-                        }
-                        total=present+absent;
-
-                        String to=Integer.toString(total);
-                        String pre=Integer.toString(present);
-                        String Abs=Integer.toString(absent);
-
-                        nameLabel.setText(studentName);
-                        totalClassLabel.setText(to);
-                        presentClasses.setText(pre);
-                        absentClass.setText(Abs);
-
-                        percentage=(present*100)/total;
-
-                        if(percentage>75)
-                        {
-                            stateLabel.setText("Collegiate");
-                        }
-                        else if(percentage>=60)
-                        {
-                            stateLabel.setText("Non-Collegiate");
-                        }
-
-                        else
-                        {
-                            stateLabel.setText("Dis-Collegiate");
-                        }
-
-                        subPanel.setVisible(true);
-                        //System.out.println("Present: "+present+" "+"Absent: "+absent);
-
-                    } catch (FileNotFoundException ex) {
-                        Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
-                    } catch (IOException ex) {
-                        Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-
-                }
-            }catch(rollNotFoundException ex)
-            {
-                JOptionPane.showMessageDialog(null,ex,"Not Found",JOptionPane.WARNING_MESSAGE);
-            }
-
-        }
-        
-        else if(cours.equals("DS AlGO"))
-        {
-
-            try{
-                if(!(first.equals("2020")))
-                {
-                    throw new rollNotFoundException("Student of roll "+roll+" haven't take this course");
-                }
-
-                else{
-                    Workbook workbook;
-                    try {
-                        workbook = new XSSFWorkbook(new FileInputStream("DSAlgo.xlsx"));
-                        Sheet sheet=workbook.getSheetAt(0);
-                        int rowCount= sheet.getPhysicalNumberOfRows();
-                        for(int i=1;i<rowCount;i++)
-                        {
-                            XSSFRow row=(XSSFRow) sheet.getRow(i);
-                            String studentRoll=row.getCell(0).toString();
-
-                            if(roll.equals(studentRoll))
-                            {
-                                r=i;
-                                break;
-                            }
-                        }  ///break of for loop
-
-                        //Cell name=sh.getRow(r).getCell(0);
-                        //  String nm=name.getRichStringCellValue().toString();
-
-                        XSSFRow row=(XSSFRow) sheet.getRow(r);
-                        //Taking student name
-                        String studentName=row.getCell(1).toString();
-                        int columCount=sheet.getRow(r).getLastCellNum();
-
-                        //loop for counting
-
-                        for(int k=2;k<columCount;k++)
-                        {
-                            String att=row.getCell(k).toString();
-                            if(att.equals("Pr"))
-                            {
-                                present++;
-                            }
-                            else
-                            {
-                                absent++;
-                            }
-
-                        }
-                        total=present+absent;
-
-                        String to=Integer.toString(total);
-                        String pre=Integer.toString(present);
-                        String Abs=Integer.toString(absent);
-
-                        nameLabel.setText(studentName);
-                        totalClassLabel.setText(to);
-                        presentClasses.setText(pre);
-                        absentClass.setText(Abs);
-
-                        percentage=(present*100)/total;
-
-                        if(percentage>75)
-                        {
-                            stateLabel.setText("Collegiate");
-                        }
-                        else if(percentage>=60)
-                        {
-                            stateLabel.setText("Non-Collegiate");
-                        }
-
-                        else
-                        {
-                            stateLabel.setText("Dis-Collegiate");
-                        }
-
-                        subPanel.setVisible(true);
-                        //System.out.println("Present: "+present+" "+"Absent: "+absent);
-
-                    } catch (FileNotFoundException ex) {
-                        Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
-                    } catch (IOException ex) {
-                        Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-
-                }
-            }catch(rollNotFoundException ex)
-            {
-                JOptionPane.showMessageDialog(null,ex,"Not Found",JOptionPane.WARNING_MESSAGE);
-            }
-
-        }
-
-        //subPanel.setVisible(true);
+        loadReport();
     }//GEN-LAST:event_reportButtonMouseClicked
 
     private void goBackMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_goBackMouseClicked
         this.setVisible(false);
-        ChoosingPage csp;
+        this.dispose();
         try {
-            csp = new ChoosingPage(local);
+            ChoosingPage csp = new ChoosingPage(local);
             csp.setVisible(true);
         } catch (IOException ex) {
             Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
@@ -434,22 +236,10 @@ public class studentReport extends javax.swing.JFrame {
     }//GEN-LAST:event_goBackMouseClicked
 
     private void rollFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rollFieldActionPerformed
-        // TODO add your handling code here:
+        loadReport();
     }//GEN-LAST:event_rollFieldActionPerformed
-       
-    
-    
-    
-  
-    /**
-     * @param args the command line arguments
-     */
+
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -457,21 +247,10 @@ public class studentReport extends javax.swing.JFrame {
                     break;
                 }
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(studentReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(studentReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(studentReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(studentReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
 
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 new studentReport().setVisible(true);
@@ -501,8 +280,11 @@ public class studentReport extends javax.swing.JFrame {
     private javax.swing.JPanel subPanel;
     private javax.swing.JLabel totalClassLabel;
     // End of variables declaration//GEN-END:variables
-private void setIcon() {
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("mist_logo.png")));
-    }
 
+    private void setIcon() {
+        java.net.URL iconUrl = getClass().getResource("/javaapplication2/MIST_Logo.png");
+        if (iconUrl != null) {
+            setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
+        }
+    }
 }

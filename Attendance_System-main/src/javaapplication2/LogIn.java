@@ -2,22 +2,11 @@
 package javaapplication2;
 
 import java.awt.Toolkit;
-import java.io.FileInputStream;
-
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.ss.util.WorkbookUtil;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-
-import javax.swing.*;
-import javax.swing.text.html.HTMLDocument;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Iterator;
+import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.apache.poi.xssf.usermodel.XSSFRow;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -142,64 +131,49 @@ public class LogIn extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void userNameTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_userNameTextFieldActionPerformed
-        // TODO add your handling code here:
+        passwordTextField.requestFocusInWindow();
     }//GEN-LAST:event_userNameTextFieldActionPerformed
 
-    private void logInButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logInButtonMouseClicked
-        String s1=userNameTextField.getText();
-        String s2=passwordTextField.getText();
+    private void performLogin() {
+        String s1 = userNameTextField.getText();
+        String s2 = new String(passwordTextField.getPassword());
 
         try {
-            Workbook workbook=new XSSFWorkbook(new FileInputStream("teacherInfo.xlsx"));
-            Sheet sheet=workbook.getSheetAt(0);
-            int rowCount= sheet.getPhysicalNumberOfRows();
-            ////System.out.println(rowCount);
-            int columCount=sheet.getRow(0).getLastCellNum();
-            int i;
-            for( i=0;i<rowCount;i++)
-            {
-                XSSFRow row=(XSSFRow) sheet.getRow(i);
-                String userID=row.getCell(1).toString();
-                String pass=row.getCell(2).toString();
-
-                if(s1.equals(userID) && s2.equals(pass))
-                {
-                    ChoosingPage ch;
-                    ch = new ChoosingPage(i);
-
-                    this.setVisible(false);
-                    ch.setVisible(true);
-
-                    ///JOptionPane.showMessageDialog(null,"Successful","LogIn Info",JOptionPane.INFORMATION_MESSAGE);
-
-                    break;
-
-                }
-
+            DatabaseManager.Teacher teacher = DatabaseManager.authenticateTeacher(s1, s2);
+            if (teacher != null) {
+                ChoosingPage ch = new ChoosingPage(teacher.id);
+                this.setVisible(false);
+                this.dispose();
+                ch.setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(this, "Invalid User ID or Password", "LogIn Info", JOptionPane.WARNING_MESSAGE);
             }
-
-            if(i==rowCount)
-            {
-                JOptionPane.showMessageDialog(null,"Invalid User","LogIn Info",JOptionPane.WARNING_MESSAGE);
-            }
-
-        } catch (FileNotFoundException ex) {
+        } catch (SQLException | IOException ex) {
             Logger.getLogger(LogIn.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
-            Logger.getLogger(LogIn.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "LogIn Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void logInButtonMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logInButtonMouseClicked
+        performLogin();
     }//GEN-LAST:event_logInButtonMouseClicked
 
     private void logInButtonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logInButtonMouseEntered
-        logInButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("./button Sign In.png")));
+        java.net.URL url = getClass().getResource("/javaapplication2/button Sign In.png");
+        if (url != null) {
+            logInButton.setIcon(new javax.swing.ImageIcon(url));
+        }
     }//GEN-LAST:event_logInButtonMouseEntered
 
     private void logInButtonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_logInButtonMouseExited
-        logInButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("./button Sign In.png")));
+        java.net.URL url = getClass().getResource("/javaapplication2/button Sign In.png");
+        if (url != null) {
+            logInButton.setIcon(new javax.swing.ImageIcon(url));
+        }
     }//GEN-LAST:event_logInButtonMouseExited
 
     private void passwordTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordTextFieldActionPerformed
-        // TODO add your handling code here:
+        performLogin();
     }//GEN-LAST:event_passwordTextFieldActionPerformed
 
     /**
@@ -258,6 +232,9 @@ public class LogIn extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 
     private void setIcon() {
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("mist_logo.png")));
+        java.net.URL iconUrl = getClass().getResource("/javaapplication2/MIST_Logo.png");
+        if (iconUrl != null) {
+            setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
+        }
     }
 }

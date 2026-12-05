@@ -1,140 +1,69 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package javaapplication2;
 
+import java.awt.Font;
 import java.awt.Toolkit;
 import java.awt.print.PrinterException;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.text.MessageFormat;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import static org.apache.poi.hemf.record.emf.HemfRecordType.header;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFRow;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-/**
- *
- * @author HP
- */
 public class overallReport extends javax.swing.JFrame {
 
-    /**
-     * Creates new form overallReport
-     */
-    String course,selectedStatus;
-    int local;
-    DefaultTableModel model; 
+    String course = "JAVA";
+    String selectedStatus = "Collegiate";
+    int local = 1;
+    DefaultTableModel model;
+
     public overallReport() {
         initComponents();
         setIcon();
+        configureTable();
+        showOverall();
     }
-    
-    public overallReport(String cou,int loc) {
+
+    public overallReport(String cou, int loc) {
         initComponents();
-        course=cou;
-        local=loc;
+        this.course = (cou != null && !cou.isEmpty()) ? cou : "JAVA";
+        this.local = loc;
         setIcon();
+        configureTable();
+        showOverall();
     }
-    
-    void showOverall(){
-        if(course.equals("JAVA")){
-             ArrayList<String> nameList=new ArrayList<String>();
-             ArrayList<String> rollList=new ArrayList<String>();
-             ArrayList<Float> persentageList=new ArrayList<Float>();
-             
-              
-            Workbook workbook;
-            try {
-                workbook = new XSSFWorkbook(new FileInputStream("java_Attendance.xlsx"));
-                 Sheet sheet=workbook.getSheetAt(0);
-                int rowCount= sheet.getPhysicalNumberOfRows();
-                int columCount=sheet.getRow(0).getLastCellNum();
-                //XSSFRow row1=(XSSFRow) sheet.getRow(0);
-                for(int i=1;i<rowCount;i++)
-                    {
-                        int present=0;
-                        XSSFRow row=(XSSFRow) sheet.getRow(i);
-                        String roll=row.getCell(0).toString();
-                        String name=row.getCell(1).toString();
-                        
-                        for(int j=2;j<columCount;j++)
-                        {
-                            
-                            String state=row.getCell(j).toString();
-                            if(state.equals("Pr"))
-                            {
-                                present++;
-                            }
-                        }
-                        int total=columCount-2;
-                        float persentage=(float) ((present/ (1.0*total) )*100);
-                        rollList.add(roll);
-                        nameList.add(name);
-                        persentageList.add(persentage);     
-                    }
-                
-                
-            } catch (FileNotFoundException ex) {
-                Logger.getLogger(overallReport.class.getName()).log(Level.SEVERE, null, ex);
-            } catch (IOException ex) {
-                Logger.getLogger(overallReport.class.getName()).log(Level.SEVERE, null, ex);
+
+    private void configureTable() {
+        jTable1.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 16));
+        jTable1.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        jTable1.setRowHeight(24);
+    }
+
+    void showOverall() {
+        if (selectedStatus == null && jComboBox1.getSelectedItem() != null) {
+            selectedStatus = jComboBox1.getSelectedItem().toString();
+        }
+        model = (DefaultTableModel) jTable1.getModel();
+        model.setRowCount(0);
+        try {
+            List<DatabaseManager.OverallRow> rows = DatabaseManager.getOverallReport(course, selectedStatus);
+            for (DatabaseManager.OverallRow row : rows) {
+                model.addRow(new Object[]{
+                    row.name,
+                    row.roll,
+                    String.format("%.1f%% (%s)", row.percentage, row.status)
+                });
             }
-               
-            if(selectedStatus.equals("Non Collegiate"))
-            {
-                 model=(DefaultTableModel) jTable1.getModel(); 
-                 model.setRowCount(0);
-                 for(int i=0;i<persentageList.size();i++)
-                {
-                    if(persentageList.get(i)>=60.0 && persentageList.get(i)<=75.0)
-                    {
-                         model.insertRow(model.getRowCount(),new Object[]{nameList.get(i),rollList.get(i),persentageList.get(i)});
-                    }
-                        
-                }
-            }
-             if(selectedStatus.equals("Dis Collegiate"))
-            {
-                 model=(DefaultTableModel) jTable1.getModel(); 
-                 model.setRowCount(0);
-                 for(int i=0;i<persentageList.size();i++)
-                {
-                    if(persentageList.get(i)<60.0)
-                    {
-                         model.insertRow(model.getRowCount(),new Object[]{nameList.get(i),rollList.get(i),persentageList.get(i)});
-                    }
-                        
-                }
-            }
-            if(selectedStatus.equals("Collegiate"))
-            {
-                 model=(DefaultTableModel) jTable1.getModel();
-                 model.setRowCount(0);
-                 for(int i=0;i<persentageList.size();i++)
-                {
-                    if(persentageList.get(i)>75.0)
-                    {
-                         model.insertRow(model.getRowCount(),new Object[]{nameList.get(i),rollList.get(i),persentageList.get(i)});
-                    }   
-                }
-            }
-//            Collegiate
-//            Non Collegiate
-//            Dis Collegiate
+        } catch (SQLException ex) {
+            Logger.getLogger(overallReport.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -151,7 +80,9 @@ public class overallReport extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setMinimumSize(new java.awt.Dimension(930, 750));
+        setTitle("Attendance System - Overall Report");
+        setMinimumSize(new java.awt.Dimension(915, 785));
+        setResizable(false);
         getContentPane().setLayout(null);
 
         jPanel1.setLayout(null);
@@ -163,7 +94,15 @@ public class overallReport extends javax.swing.JFrame {
             new String [] {
                 "Name", "Roll", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(jTable1);
 
         jPanel1.add(jScrollPane1);
@@ -224,58 +163,38 @@ public class overallReport extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
-       selectedStatus= jComboBox1.getSelectedItem().toString();
-       showOverall();
+        Object item = jComboBox1.getSelectedItem();
+        if (item != null) {
+            selectedStatus = item.toString();
+            showOverall();
+        }
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        try{
-      
-       
-       if(selectedStatus.equals("Non Collegiate"))
-       {
-           MessageFormat header=new MessageFormat("List of Non Collegiate Students");
-           MessageFormat footer=new MessageFormat("Page{0,number,integer}");
-           jTable1.print(JTable.PrintMode.NORMAL,header,footer);
-       }
-       else if(selectedStatus.equals("Dis Collegiate"))
-       {
-           MessageFormat header=new MessageFormat("List of Dis Collegiate Students");
-           MessageFormat footer=new MessageFormat("Page{0,number,integer}");
-           jTable1.print(JTable.PrintMode.NORMAL,header,footer);
-       }
-       else if(selectedStatus.equals("Collegiate"))
-       {
-           MessageFormat header=new MessageFormat("List of Collegiate Students");
-           MessageFormat footer=new MessageFormat("Page{0,number,integer}");
-           jTable1.print(JTable.PrintMode.NORMAL,header,footer);
-       }
-     }
-        catch(Exception e){
-            
+        String statusTitle = (selectedStatus != null) ? selectedStatus : "Collegiate";
+        try {
+            MessageFormat header = new MessageFormat("List of " + statusTitle + " Students (" + course + ")");
+            MessageFormat footer = new MessageFormat("Page {0,number,integer}");
+            jTable1.print(JTable.PrintMode.FIT_WIDTH, header, footer);
+        } catch (PrinterException ex) {
+            Logger.getLogger(overallReport.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this, "Print/PDF export failed: " + ex.getMessage(),
+                    "Print Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void goBackMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_goBackMouseClicked
         this.setVisible(false);
-        ChoosingPage csp;
+        this.dispose();
         try {
-            csp = new ChoosingPage(local);
+            ChoosingPage csp = new ChoosingPage(local);
             csp.setVisible(true);
         } catch (IOException ex) {
-            Logger.getLogger(studentReport.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(overallReport.class.getName()).log(Level.SEVERE, null, ex);
         }
     }//GEN-LAST:event_goBackMouseClicked
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -283,18 +202,10 @@ public class overallReport extends javax.swing.JFrame {
                     break;
                 }
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(overallReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(overallReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(overallReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(overallReport.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
 
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 new overallReport().setVisible(true);
@@ -314,8 +225,11 @@ public class overallReport extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
-    private void setIcon() {
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("mist_logo.png")));
-    }
 
+    private void setIcon() {
+        java.net.URL iconUrl = getClass().getResource("/javaapplication2/MIST_Logo.png");
+        if (iconUrl != null) {
+            setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
+        }
+    }
 }

@@ -1,136 +1,65 @@
-
 package javaapplication2;
 
 import java.awt.Font;
 import java.awt.Toolkit;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFRow;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-
 
 public class summaryPage extends javax.swing.JFrame {
     DefaultTableModel model;
-    int pr,ab,roww=-1;
-    String course,dat;
+    int pr, ab;
+    int teacherId = 1;
+    String course, dat;
+
     public summaryPage() {
         initComponents();
         setIcon();
     }
-    public summaryPage(String cou,String da,int p, int a) {
+
+    public summaryPage(String cou, String da, int p, int a) {
+        this(cou, da, p, a, 1);
+    }
+
+    public summaryPage(String cou, String da, int p, int a, int teacherId) {
         initComponents();
         setIcon();
-        pr=p;
-        ab=a;
-        course=cou;
-        dat=da;
-        jTable1.getTableHeader().setFont(new Font("Segoe UI",Font.BOLD,24));
-       jTable1.getTableHeader().setOpaque(false);
+        this.pr = p;
+        this.ab = a;
+        this.course = cou;
+        this.dat = da;
+        this.teacherId = teacherId;
+        jTable1.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 24));
+        jTable1.getTableHeader().setOpaque(false);
         showSummary();
-        
-         
     }
-    void showSummary()
-    {
+
+    void showSummary() {
         dateLabel.setText(dat);
-        presentCnt.setText(Integer.toString(pr)); 
+        presentCnt.setText(Integer.toString(pr));
         absCnt.setText(Integer.toString(ab));
-       
-       if(course.equals("JAVA"))
-        {
-       
-        model=(DefaultTableModel) jTable1.getModel();
-        try {
-            Workbook workbook=new XSSFWorkbook(new FileInputStream("javaSummary.xlsx"));
-            Sheet sheet=workbook.getSheetAt(0);
-            int rowCount= sheet.getPhysicalNumberOfRows();
-            int columCount=sheet.getRow(0).getLastCellNum();
-            for(int i=1;i<rowCount;i++)
-            {
-                XSSFRow rowl=(XSSFRow) sheet.getRow(i);
-               String date =rowl.getCell(0).toString();
-                String present=rowl.getCell(1).toString();
-                 String absent=rowl.getCell(2).toString();
-              model.insertRow(model.getRowCount(),new Object[]{date,present,absent});
-               
-            }
-        } catch (FileNotFoundException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
+
+        model = (DefaultTableModel) jTable1.getModel();
+        model.setRowCount(0);
+        if (course == null || course.isEmpty()) {
+            return;
         }
-        
-         catch (NullPointerException ex) {
+        try {
+            List<DatabaseManager.SummaryEntry> rows = DatabaseManager.getCourseSummaries(course);
+            for (DatabaseManager.SummaryEntry entry : rows) {
+                model.addRow(new Object[]{entry.date, entry.presentCount, entry.absentCount});
+            }
+        } catch (SQLException ex) {
             Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this, "Failed to load summary: " + ex.getMessage(),
+                    "Database Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-       else if(course.equals("DiscreteMath"))
-        {
-              model=(DefaultTableModel) jTable1.getModel();
-        try {
-            Workbook workbook=new XSSFWorkbook(new FileInputStream("discreteSummary.xlsx"));
-            Sheet sheet=workbook.getSheetAt(0);
-            int rowCount= sheet.getPhysicalNumberOfRows();
-            int columCount=sheet.getRow(0).getLastCellNum();
-            for(int i=1;i<rowCount;i++)
-            {
-                XSSFRow rowl=(XSSFRow) sheet.getRow(i);
-               String date =rowl.getCell(0).toString();
-                String present=rowl.getCell(1).toString();
-                 String absent=rowl.getCell(2).toString();
-              model.insertRow(model.getRowCount(),new Object[]{date,present,absent});
-               
-            }
-        } catch (FileNotFoundException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        
-         catch (NullPointerException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        }
-        else if(course.equals("DS AlGO"))
-        {
-            
-              model=(DefaultTableModel) jTable1.getModel();
-        try {
-            Workbook workbook=new XSSFWorkbook(new FileInputStream("dsSummary.xlsx"));
-            Sheet sheet=workbook.getSheetAt(0);
-            int rowCount= sheet.getPhysicalNumberOfRows();
-            int columCount=sheet.getRow(0).getLastCellNum();
-            for(int i=1;i<rowCount;i++)
-            {
-                XSSFRow rowl=(XSSFRow) sheet.getRow(i);
-               String date =rowl.getCell(0).toString();
-                String present=rowl.getCell(1).toString();
-                 String absent=rowl.getCell(2).toString();
-              model.insertRow(model.getRowCount(),new Object[]{date,present,absent});
-               
-            }
-        } catch (FileNotFoundException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        
-         catch (NullPointerException ex) {
-            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        }
-    }
-    
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -145,6 +74,7 @@ public class summaryPage extends javax.swing.JFrame {
         jTable1 = new javax.swing.JTable();
         dateLabel = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
+        goBack = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -157,7 +87,9 @@ public class summaryPage extends javax.swing.JFrame {
         jLabel4 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Attendance System - Daily Summary");
         setMinimumSize(new java.awt.Dimension(677, 379));
+        setResizable(false);
 
         jPanel1.setLayout(null);
 
@@ -187,7 +119,7 @@ public class summaryPage extends javax.swing.JFrame {
         absCnt.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
         absCnt.setForeground(new java.awt.Color(255, 255, 255));
         jPanel1.add(absCnt);
-        absCnt.setBounds(360, 380, 90, 30);
+        absCnt.setBounds(380, 370, 140, 30);
 
         jTable1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
@@ -201,9 +133,16 @@ public class summaryPage extends javax.swing.JFrame {
             Class[] types = new Class [] {
                 java.lang.String.class, java.lang.Object.class, java.lang.Object.class
             };
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
 
             public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
             }
         });
         jTable1.setRowHeight(25);
@@ -215,13 +154,23 @@ public class summaryPage extends javax.swing.JFrame {
         dateLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         dateLabel.setForeground(new java.awt.Color(255, 255, 255));
         jPanel1.add(dateLabel);
-        dateLabel.setBounds(370, 230, 150, 40);
+        dateLabel.setBounds(365, 230, 190, 40);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Previous Attendance Summary");
         jPanel1.add(jLabel1);
-        jLabel1.setBounds(300, 420, 350, 40);
+        jLabel1.setBounds(295, 420, 380, 40);
+
+        goBack.setIcon(new javax.swing.ImageIcon(getClass().getResource("/javaapplication2/button back.png"))); // NOI18N
+        goBack.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        goBack.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                goBackMouseClicked(evt);
+            }
+        });
+        jPanel1.add(goBack);
+        goBack.setBounds(20, 10, 150, 48);
 
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/javaapplication2/button Sign Out.png"))); // NOI18N
@@ -260,7 +209,7 @@ public class summaryPage extends javax.swing.JFrame {
 
         jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/javaapplication2/blue (2).jpg"))); // NOI18N
         jPanel1.add(jLabel10);
-        jLabel10.setBounds(290, 420, 370, 50);
+        jLabel10.setBounds(285, 420, 390, 50);
 
         jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/javaapplication2/blue (2).jpg"))); // NOI18N
         jPanel1.add(jLabel11);
@@ -285,162 +234,25 @@ public class summaryPage extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void goBackMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_goBackMouseClicked
+        this.setVisible(false);
+        this.dispose();
+        try {
+            ChoosingPage cp = new ChoosingPage(teacherId);
+            cp.setVisible(true);
+        } catch (IOException ex) {
+            Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_goBackMouseClicked
+
     private void jLabel2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseClicked
-        
-        if(course.equals("JAVA"))
-        { Workbook workbook;
-       
-          try {
-              workbook = new XSSFWorkbook(new FileInputStream("javaSummary.xlsx"));
-              
-              Sheet sheet=workbook.getSheetAt(0);
-               int rowCount= sheet.getPhysicalNumberOfRows();
-                String prSt,abSt;
-               prSt=Integer.toString(pr);
-               abSt=Integer.toString(ab);
-               for(int i=1;i<rowCount;i++)
-               {
-                   String checkDate=sheet.getRow(i).getCell(0).toString();
-                   if(dat.equals(checkDate))
-                   {
-                       roww=i;
-                       break;
-                   }
-               }
-               if(roww!=-1)
-               {
-                    
-                   sheet.getRow(roww).getCell(1).setCellValue(prSt);
-                   sheet.getRow(roww).getCell(2).setCellValue(abSt);
-               }
-               else{
-                    Row row=sheet.createRow(rowCount);
-               Cell cellDate=row.createCell(0);
-               cellDate.setCellValue(dat);
-               
-              
-               Cell cellPr=row.createCell(1);
-               cellPr.setCellValue(prSt);
-               Cell cellAb=row.createCell(2);
-               cellAb.setCellValue(abSt);
-               }
-               FileOutputStream out= new FileOutputStream(new File("javaSummary.xlsx"));
-               workbook.write(out);
-               out.close();              
-          } catch (FileNotFoundException ex) {
-              Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-          } catch (IOException ex) {
-              Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);    
-          }
-    }
-        else if(course.equals("DiscreteMath"))
-        {
-            Workbook workbook;
-       
-          try {
-              workbook = new XSSFWorkbook(new FileInputStream("discreteSummary.xlsx"));
-              
-              Sheet sheet=workbook.getSheetAt(0);
-               int rowCount= sheet.getPhysicalNumberOfRows();
-                String prSt,abSt;
-               prSt=Integer.toString(pr);
-               abSt=Integer.toString(ab);
-               for(int i=1;i<rowCount;i++)
-               {
-                   String checkDate=sheet.getRow(i).getCell(0).toString();
-                   if(dat.equals(checkDate))
-                   {
-                       roww=i;
-                       break;
-                   }
-               }
-               if(roww!=-1)
-               {
-                    
-                   sheet.getRow(roww).getCell(1).setCellValue(prSt);
-                   sheet.getRow(roww).getCell(2).setCellValue(abSt);
-               }
-               else{
-                    Row row=sheet.createRow(rowCount);
-               Cell cellDate=row.createCell(0);
-               cellDate.setCellValue(dat);
-               
-              
-               Cell cellPr=row.createCell(1);
-               cellPr.setCellValue(prSt);
-               Cell cellAb=row.createCell(2);
-               cellAb.setCellValue(abSt);
-               }
-               FileOutputStream out= new FileOutputStream(new File("discreteSummary.xlsx"));
-               workbook.write(out);
-               out.close();              
-          } catch (FileNotFoundException ex) {
-              Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-          } catch (IOException ex) {
-              Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);    
-          }
-        }
-         else if(course.equals("DS AlGO"))
-        {
-             Workbook workbook;
-       
-          try {
-              workbook = new XSSFWorkbook(new FileInputStream("dsSummary.xlsx"));
-              
-              Sheet sheet=workbook.getSheetAt(0);
-               int rowCount= sheet.getPhysicalNumberOfRows();
-                String prSt,abSt;
-               prSt=Integer.toString(pr);
-               abSt=Integer.toString(ab);
-               for(int i=1;i<rowCount;i++)
-               {
-                   String checkDate=sheet.getRow(i).getCell(0).toString();
-                   if(dat.equals(checkDate))
-                   {
-                       roww=i;
-                       break;
-                   }
-               }
-               if(roww!=-1)
-               {
-                    
-                   sheet.getRow(roww).getCell(1).setCellValue(prSt);
-                   sheet.getRow(roww).getCell(2).setCellValue(abSt);
-               }
-               else{
-                    Row row=sheet.createRow(rowCount);
-               Cell cellDate=row.createCell(0);
-               cellDate.setCellValue(dat);
-               
-              
-               Cell cellPr=row.createCell(1);
-               cellPr.setCellValue(prSt);
-               Cell cellAb=row.createCell(2);
-               cellAb.setCellValue(abSt);
-               }
-               FileOutputStream out= new FileOutputStream(new File("dsSummary.xlsx"));
-               workbook.write(out);
-               out.close();              
-          } catch (FileNotFoundException ex) {
-              Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);
-          } catch (IOException ex) {
-              Logger.getLogger(summaryPage.class.getName()).log(Level.SEVERE, null, ex);    
-          }
-        }
-          LogIn ln=new LogIn();
-          this.setVisible(false);
-          ln.setVisible(true);
+        LogIn ln = new LogIn();
+        this.setVisible(false);
+        this.dispose();
+        ln.setVisible(true);
     }//GEN-LAST:event_jLabel2MouseClicked
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -448,18 +260,10 @@ public class summaryPage extends javax.swing.JFrame {
                     break;
                 }
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(summaryPage.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(summaryPage.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(summaryPage.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(summaryPage.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
 
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 new summaryPage().setVisible(true);
@@ -471,6 +275,7 @@ public class summaryPage extends javax.swing.JFrame {
     private javax.swing.JLabel absCnt;
     private javax.swing.JLabel absentStudentLabel;
     private javax.swing.JLabel dateLabel;
+    private javax.swing.JLabel goBack;
     private javax.swing.JLabel headline;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -490,7 +295,10 @@ public class summaryPage extends javax.swing.JFrame {
     private javax.swing.JLabel presentStudentLabel;
     // End of variables declaration//GEN-END:variables
 
-     private void setIcon() {
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("mist_logo.png")));
+    private void setIcon() {
+        java.net.URL iconUrl = getClass().getResource("/javaapplication2/MIST_Logo.png");
+        if (iconUrl != null) {
+            setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
+        }
     }
 }
