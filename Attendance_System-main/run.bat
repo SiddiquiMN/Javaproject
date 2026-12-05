@@ -1,16 +1,20 @@
 @echo off
 setlocal
+cd /d "%~dp0"
 
 set "JAVA_CMD="
-where java >nul 2>&1
-if %errorlevel%==0 (
-    set "JAVA_CMD=java"
-) else (
-    for /d %%D in ("%USERPROFILE%\.jdks\jdk-*" "C:\Program Files\Eclipse Adoptium\jdk-*" "C:\Program Files\Java\jdk*") do (
-        if exist "%%~fD\bin\java.exe" (
-            set "JAVA_CMD=%%~fD\bin\java.exe"
-            goto :found_java
-        )
+for /f "delims=" %%P in ('where java 2^>nul') do (
+    "%%P" -version >nul 2>&1
+    if not errorlevel 1 (
+        set "JAVA_CMD=%%P"
+        goto :found_java
+    )
+)
+
+for /d %%D in ("%USERPROFILE%\.jdks\jdk-*" "C:\Program Files\Eclipse Adoptium\jdk-*" "C:\Program Files\Java\jdk*" "C:\Program Files\Microsoft\jdk-*") do (
+    if exist "%%~fD\bin\java.exe" (
+        set "JAVA_CMD=%%~fD\bin\java.exe"
+        goto :found_java
     )
 )
 
@@ -22,9 +26,17 @@ if "%JAVA_CMD%"=="" (
 )
 
 if not exist "dist\JavaApplication2.jar" (
-    call build.bat
-    if errorlevel 1 exit /b 1
+    call "%~dp0build.bat"
+    if errorlevel 1 (
+        pause
+        exit /b 1
+    )
 )
 
 "%JAVA_CMD%" -jar "dist\JavaApplication2.jar"
+if errorlevel 1 (
+    echo [ERROR] Application exited with error code %errorlevel%.
+    pause
+    exit /b 1
+)
 endlocal

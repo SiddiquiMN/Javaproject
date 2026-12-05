@@ -1,5 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
 
 set "JAVAC_CMD="
 set "JAR_CMD="
