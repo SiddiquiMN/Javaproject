@@ -6,6 +6,16 @@ A Java Swing desktop attendance management application backed by an embedded SQL
 
 ---
 
+## Login Credentials
+
+| User ID | Password | Courses |
+| :--- | :--- | :--- |
+| `mist2201` | `ra1234` | `JAVA`, `C`, `DBMS`, `OS` |
+| `mist2202` | `mu1234` | `DS AlGO`, `Compiler`, `AI`, `DEPT` |
+| `mist2203` | `su1234` | `OOP`, `JAVA`, `DiscreteMath`, `C` |
+
+---
+
 ## Feature UI Preview
 
 ### 1. Welcome Screen
